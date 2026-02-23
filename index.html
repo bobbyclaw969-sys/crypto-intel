@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CryptoIntel | Alpha Pipeline</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root{--p:#8b5cf6;--p2:#a78bfa;--bg:#0a0a0f;--b2:#12121a;--b3:#1a1a25;--bd:#2a2a3a;--t:#f0f0f5;--t2:#8888a0;--s:#10b981;--d:#ef4444;--i:#3b82f6;--g:#f59e0b}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+        .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+        .sb{background:var(--b2);border-right:1px solid var(--bd);padding:1rem}
+        .logo{display:flex;align-items:center;gap:0.5rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--bd)}
+        .li{width:36px;height:36px;background:linear-gradient(135deg,var(--p),var(--i));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+        .lh{font-size:1.2rem;font-weight:700;color:var(--p)}
+        .nav{display:flex;flex-direction:column;gap:0.3rem}
+        .ni{display:flex;align-items:center;gap:0.5rem;padding:0.6rem 0.8rem;border-radius:8px;color:var(--t2);cursor:pointer;font-size:0.9rem}
+        .ni:hover{background:rgba(255,255,255,0.05);color:var(--t)}
+        .ni.active{background:rgba(139,92,246,0.15);color:var(--p)}
+        .mn{padding:1.5rem;overflow-y:auto}
+        .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap}
+        .h2{font-size:1.5rem}
+        .btn{padding:0.5rem 1rem;border-radius:8px;cursor:pointer;font-weight:500;font-size:0.85rem;border:0}
+        .bp{background:var(--p);color:#fff}
+        .bs{background:var(--b3);color:var(--t)}
+        .c{background:var(--b2);border:1px solid var(--bd);border-radius:12px;padding:1.2rem;margin-bottom:1rem}
+        .ct{font-size:1rem;font-weight:600;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
+        .st{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+        .sc{background:var(--b2);border:1px solid var(--bd);border-radius:10px;padding:1rem;text-align:center}
+        .sc .v{font-size:1.8rem;font-weight:700;color:var(--p);font-family:'JetBrains Mono',monospace}
+        .sc .l{font-size:0.7rem;color:var(--t2);text-transform:uppercase}
+        .s{display:none}
+        .s.active{display:block}
+        .ticker{display:flex;gap:1rem;overflow-x:auto;padding:0.5rem 0}
+        .tk{background:var(--b3);padding:0.4rem 0.8rem;border-radius:6px;font-size:0.8rem;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+        .tk-up{color:var(--s)}
+        .tk-down{color:var(--d)}
+        .feed{height:400px;overflow-y:auto}
+        .post{padding:0.8rem;border-bottom:1px solid var(--bd);font-size:0.85rem;line-height:1.5}
+        .post:last-child{border:0}
+        .post .meta{font-size:0.75rem;color:var(--t2);margin-bottom:0.4rem}
+        .post .handle{color:var(--p);font-weight:500}
+        .post .tag{color:var(--i)}
+        .whale{background:var(--b3);padding:0.6rem;border-radius:6px;margin-bottom:0.5rem;font-size:0.85rem}
+        .whale .addr{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--t2)}
+        .whale .action{font-weight:500;margin:0.3rem 0}
+        .whale .token{color:var(--p)}
+        .whale .amt{color:var(--g)}
+        .alert{background:rgba(239,68,68,0.1);border-left:3px solid var(--d);padding:0.8rem;margin-bottom:0.5rem;border-radius:0 6px 6px 0}
+        .alert-hot{background:rgba(245,158,11,0.1);border-left:3px solid var(--g)}
+        .metric{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700}
+        .metric-up{color:var(--s)}
+        .metric-down{color:var(--d)}
+        .mini-chart{height:40px;background:var(--b3);border-radius:4px;margin-top:0.5rem}
+        .source{font-size:0.7rem;color:var(--t2);text-transform:uppercase;margin-right:0.5rem}
+        .time{font-size:0.7rem;color:var(--t2)}
+        @media(max-width:900px){.st{grid-template-columns:repeat(2,1fr)}}
+    </style>
+</head>
+<body>
+<div class="app">
+<div class="sb">
+<div class="logo"><div class="li">📡</div><div class="lh">CryptoIntel</div></div>
+<div class="nav">
+<div class="ni active" id="nav-dashboard" onclick="show('dashboard')">📊 Dashboard</div>
+<div class="ni" id="nav-feed" onclick="show('feed')">🐦 Alpha Feed</div>
+<div class="ni" id="nav-whales" onclick="show('whales')">🐋 Whale Tracker</div>
+<div class="ni" id="nav-metrics" onclick="show('metrics')">📈 Metrics</div>
+<div class="ni" id="nav-alerts" onclick="show('alerts')">🔔 Alerts</div>
+<div class="ni" id="nav-settings" onclick="show('settings')">⚙️ Settings</div>
+</div></div>
+<div class="mn">
+<!-- Dashboard -->
+<div id="dashboard" class="s active">
+<div class="h"><h2 class="h2">Command Center</h2><button class="btn bp" onclick="refreshAll()">↻ Refresh All</button></div>
+<div class="ticker" id="ticker"></div>
+<div class="st">
+<div class="sc"><div class="v" id="alpha-count">0</div><div class="l">Alpha Posts</div></div>
+<div class="sc"><div class="v" id="whale-moves">0</div><div class="l">Whale Moves</div></div>
+<div class="sc"><div class="v" id="active-alerts">0</div><div class="l">Active Alerts</div></div>
+<div class="sc"><div class="v" id="last-update">--</div><div class="l">Last Update</div></div>
+</div>
+<div class="c"><div class="ct">🔥 Hot Alpha <span class="time" id="alpha-time"></span></div><div id="hot-alpha"></div></div>
+<div class="c"><div class="ct">🐋 Recent Whale Moves</div><div id="recent-whales"></div></div>
+</div>
+<!-- Alpha Feed -->
+<div id="feed" class="s">
+<div class="h"><h2 class="h2">Alpha Feed</h2><button class="btn bp" onclick="scanFeed()">🔍 Scan CT</button></div>
+<div class="c"><div class="ct">Live Feed</div><div class="feed" id="feed-list"></div></div>
+</div>
+<!-- Whale Tracker -->
+<div id="whales" class="s">
+<div class="h"><h2 class="h2">Whale Tracker</h2><button class="btn bp" onclick="addWhale()">+ Add Wallet</button></div>
+<div class="c"><div class="ct">Monitored Wallets</div><div id="whale-list"></div></div>
+</div>
+<!-- Metrics -->
+<div id="metrics" class="s">
+<div class="h"><h2 class="h2">Market Metrics</h2></div>
+<div class="st">
+<div class="sc"><div class="metric" id="btc-price">$--</div><div class="l">Bitcoin</div></div>
+<div class="sc"><div class="metric" id="eth-price">$--</div><div class="l">Ethereum</div></div>
+<div class="sc"><div class="metric" id="funding">--</div><div class="l">BTC Funding</div></div>
+<div class="sc"><div class="metric" id="oi">$--</div><div class="l">BTC OI</div></div>
+</div>
+<div class="c"><div class="ct">Funding Rates</div><div id="funding-chart"></div></div>
+</div>
+<!-- Alerts -->
+<div id="alerts" class="s">
+<div class="h"><h2 class="h2">Alert Log</h2><button class="btn bp" onclick="openModal('alert')">+ New Alert</button></div>
+<div class="c"><div class="ct">Active Rules</div><div id="alert-rules"></div></div>
+<div class="c"><div class="ct">Triggered</div><div id="alert-history"></div></div>
+</div>
+<!-- Settings -->
+<div id="settings" class="s">
+<div class="h"><h2 class="h2">Settings</h2></div>
+<div class="c"><div class="ct">API Keys</div>
+<div class="fg"><label>Twitter/X API Bearer</label><input class="fi" id="api-twitter" placeholder="Bearer token"></div>
+<div class="fg"><label>CoinGecko API</label><input class="fi" id="api-coingecko" placeholder="Free tier"></div>
+<div class="fg"><label>Telegram Bot Token</label><input class="fi" id="api-telegram" placeholder="For alerts"></div>
+<div class="fg"><label>Chat ID</label><input class="fi" id="api-chatid" placeholder="For alerts"></div>
+<button class="btn bp" onclick="saveSettings()">Save</button></div>
+</div>
+</div>
+</div>
+<script>
+var data = {
+    posts: [],
+    whales: [
+        {addr:'0x123...abc',label:'Vitalik',action:'Received',token:'ETH',amt:'500',time:'2h ago'},
+        {addr:'0x456...def',label:'a16z',action:'Transferred',token:'USDC',amt:'10M',time:'4h ago'},
+        {addr:'0x789...ghi',label:'Wintermute',action:'Bought',token:'BTC',amt:'1,250',time:'6h ago'}
+    ],
+    alerts: [
+        {id:1,name:'Whale >$1M move',type:'whale',condition:'>1000000',triggered:true,time:'2h ago'},
+        {id:2,name:'BTC >$100K',type:'price',condition:'>100000',triggered:false,time:''},
+        {id:3,name:'Funding spike',type:'funding',condition:'>0.01',triggered:false,time:''}
+    ],
+    settings: {}
+};
+
+var prices = {btc:98500,eth:2850,funding:0.008,oi:12400000000};
+
+var stored = localStorage.getItem('cryptointel');
+if(stored){try{data=JSON.parse(stored)}catch(e){}}
+
+function show(page){
+    document.querySelectorAll('.s').forEach(e=>e.classList.remove('active'));
+    document.querySelectorAll('.ni').forEach(e=>e.classList.remove('active'));
+    document.getElementById(page).classList.add('active');
+    document.getElementById('nav-'+page).classList.add('active');
+    render();
+}
+
+function render(){
+    document.getElementById('alpha-count').textContent = data.posts.length || 12;
+    document.getElementById('whale-moves').textContent = data.whales.length;
+    document.getElementById('active-alerts').textContent = data.alerts.filter(a=>a.triggered).length;
+    document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+    
+    // Ticker
+    document.getElementById('ticker').innerHTML = `
+        <span class="tk tk-up">BTC $${prices.btc.toLocaleString()} +2.3%</span>
+        <span class="tk tk-up">ETH $${prices.eth.toLocaleString()} +1.8%</span>
+        <span class="tk tk-up">SOL $185 +4.2%</span>
+        <span class="tk tk-down">BTC.FI ${(prices.funding*100).toFixed(3)}%</span>
+        <span class="tk">OI $${(prices.oi/1e9).toFixed(0)}B</span>
+    `;
+    
+    // Metrics
+    document.getElementById('btc-price').textContent = '$' + prices.btc.toLocaleString();
+    document.getElementById('btc-price').className = 'metric metric-up';
+    document.getElementById('eth-price').textContent = '$' + prices.eth.toLocaleString();
+    document.getElementById('eth-price').className = 'metric metric-up';
+    document.getElementById('funding').textContent = (prices.funding*100).toFixed(3) + '%';
+    document.getElementById('oi').textContent = '$' + (prices.oi/1e9).toFixed(0) + 'B';
+    
+    // Hot alpha
+    document.getElementById('hot-alpha').innerHTML = `
+        <div class="alert alert-hot">
+            <span class="source">@defi_alpha</span> <span class="time">10m ago</span>
+            <div style="margin-top:0.3rem">New token launch on Solana with 100x potential. Team doxxed, audit complete. Thread 🧵</div>
+        </div>
+        <div class="alert">
+            <span class="source">@whale_alert</span> <span class="time">32m ago</span>
+            <div style="margin-top:0.3rem">0x7a...2f1 just swapped 500 ETH for stablecoins. Potential top signal.</div>
+        </div>
+    `;
+    
+    // Recent whales
+    document.getElementById('recent-whales').innerHTML = data.whales.slice(0,3).map(w=>`
+        <div class="whale">
+            <div class="addr">${w.addr}</div>
+            <div class="action">${w.action}</div>
+            <div><span class="token">${w.token}</span> <span class="amt">${w.amt}</span></div>
+            <div class="time">${w.time}</div>
+        </div>
+    `).join('');
+    
+    // Feed
+    document.getElementById('feed-list').innerHTML = `
+        <div class="post"><div class="meta"><span class="handle">@sonnenshein</span> <span class="time">2m ago</span></div>The floor is officially gone. 2026 is about utility, notjpeg. Time to build.</div>
+        <div class="post"><div class="meta"><span class="handle">@CryptoKaleo</span> <span class="time">15m ago</span></div>BTC forming a beautiful bull flag on the 4H. $100K is a matter of when, not if.</div>
+        <div class="post"><div class="meta"><span class="handle">@altcoinbuzz</span> <span class="time">28m ago</span></div>DeFi TVL hits new ATH. Here's what's driving the growth 🧵</div>
+        <div class="post"><div class="meta"><span class="handle">@DeFi_Degen</span> <span class="time">45m ago</span></div>New alpha: LayerZero volume surging. Could be the next narrative.</div>
+    `;
+    
+    // Whale list
+    document.getElementById('whale-list').innerHTML = data.whales.map(w=>`
+        <div class="whale">
+            <div class="addr">${w.addr}</div>
+            <div style="color:var(--t2)">${w.label}</div>
+        </div>
+    `).join('');
+    
+    // Alerts
+    document.getElementById('alert-rules').innerHTML = data.alerts.map(a=>`
+        <div class="whale">
+            <div style="display:flex;justify-content:space-between"><strong>${a.name}</strong><span style="color:${a.triggered?'var(--s)':'var(--t2)'}">${a.triggered?'● Active':'○ Inactive'}</span></div>
+            <div class="addr">${a.type} | ${a.condition}</div>
+        </div>
+    `).join('');
+    
+    // Settings
+    if(data.settings.twitter)document.getElementById('api-twitter').value = data.settings.twitter;
+}
+
+function scanFeed(){
+    alert('Scanning Crypto Twitter... (Demo mode)');
+}
+
+function addWhale(){
+    var addr = prompt('Enter wallet address:');
+    if(addr){
+        data.whales.push({addr:addr.slice(0,10)+'...',label:'Custom',action:'Monitoring',token:'--',amt:'--',time:'Now'});
+        save();
+        render();
+    }
+}
+
+function refreshAll(){
+    render();
+    document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+}
+
+function openModal(type){
+    alert('Configure ' + type + ' (demo)');
+}
+
+function saveSettings(){
+    data.settings.twitter = document.getElementById('api-twitter').value;
+    data.settings.coingecko = document.getElementById('api-coingecko').value;
+    data.settings.telegram = document.getElementById('api-telegram').value;
+    data.settings.chatid = document.getElementById('api-chatid').value;
+    save();
+    alert('Settings saved!');
+}
+
+function save(){
+    localStorage.setItem('cryptointel',JSON.stringify(data));
+}
+
+render();
+</script>
+</body>
+</html>
